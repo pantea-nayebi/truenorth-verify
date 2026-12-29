@@ -1,4 +1,6 @@
 streamlit
-chromadb
+chromadb==1.5.9
+# tokenizers 1.0 removed a function that chromadb 1.5.9 still uses
+tokenizers==0.22.2
 pypdf
 openai
