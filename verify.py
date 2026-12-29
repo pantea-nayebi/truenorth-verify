@@ -3,6 +3,7 @@ import re
 import chromadb
 from openai import OpenAI
 from domain_check import check_domains
+from ingest import build_database
 
 # The OpenAI model that writes the AI check (a small, cheap one)
 MODEL = "gpt-4.1-mini"
@@ -61,6 +62,15 @@ def ai_check(email, guide):
                       f"({type(error).__name__}). The result uses the rules only.")
 
 
+def get_collection():
+    """Open the database. If it is not there yet (for example on a new server), build it from the PDFs."""
+    client = chromadb.PersistentClient(path="db")
+    try:
+        return client.get_collection("scam_docs")
+    except Exception:
+        return build_database()
+
+
 def analyze(email):
     """Check one email. Returns the rule findings, the AI answer and the final verdict."""
     text = email.lower()
@@ -89,8 +99,7 @@ def analyze(email):
             rule_level = "YELLOW"
 
     # 3. Find the 4 parts of the guide closest to this email
-    client = chromadb.PersistentClient(path="db")
-    collection = client.get_collection("scam_docs")
+    collection = get_collection()
     results = collection.query(query_texts=[email], n_results=4)
     guide = "\n\n".join(results["documents"][0])
 
