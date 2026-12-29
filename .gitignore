@@ -1,0 +1,13 @@
+# Secret key: never put it on GitHub
+.streamlit/secrets.toml
+
+# Private emails and headers you are testing
+email.txt
+header.txt
+
+# Things Python makes by itself
+venv/
+__pycache__/
+
+# The database is rebuilt from the PDFs with ingest.py
+db/

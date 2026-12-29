@@ -1,0 +1,8 @@
+TEST SAMPLE (made up for testing TrueNorth Verify)
+
+Canada Revenue Agency: You have an unclaimed tax refund of $487.20.
+To receive your refund by Interac e-Transfer, confirm your details within 24 hours:
+https://cra-arc-gc.ca/refund/confirm
+
+If you do not respond, your refund will be cancelled.
+Questions? Contact refunds.cra.canada@gmail.com
