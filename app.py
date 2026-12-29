@@ -6,10 +6,22 @@ st.set_page_config(page_title="TrueNorth Verify", page_icon="🍁")
 st.title("🍁 TrueNorth Verify")
 st.write("Paste a suspicious email or message. We check it for common scam warning signs in Canada.")
 
+# The Clear button empties both boxes and the uploaded file
+if "upload_key" not in st.session_state:
+    st.session_state["upload_key"] = 0
+
+
+def clear_all():
+    st.session_state["email"] = ""
+    st.session_state["header"] = ""
+    st.session_state["upload_key"] += 1   # a new key gives a fresh, empty upload box
+
+
 # 1. Get the message: paste it, or upload a file
-email = st.text_area("Email or message", height=250,
+email = st.text_area("Email or message", height=250, key="email",
                      placeholder="Paste the full text of the email or message here...")
-uploaded = st.file_uploader("...or upload a .txt or .eml file", type=["txt", "eml"])
+uploaded = st.file_uploader("...or upload a .txt or .eml file", type=["txt", "eml"],
+                            key=f"upload_{st.session_state['upload_key']}")
 if uploaded is not None:
     email = uploaded.read().decode("utf-8", errors="ignore")
 
@@ -17,11 +29,15 @@ if uploaded is not None:
 with st.expander("Add the email header (optional, but it finds much more)"):
     st.markdown("In Gmail on a computer: open the email, click **⋮** at the top right, "
                 "choose **Show original**, then **Copy to clipboard**, and paste it here.")
-    header = st.text_area("Email header", height=200,
+    header = st.text_area("Email header", height=200, key="header",
                           placeholder="Delivered-To: ...\nReceived: ...\nFrom: ...")
 
-# 3. Check it when the button is pressed
-if st.button("Check it", type="primary"):
+# 3. Two buttons side by side: Check it and Clear
+left, right, _ = st.columns([1, 1, 4])
+check = left.button("Check it", type="primary")
+right.button("Clear", on_click=clear_all)
+
+if check:
     if not email.strip() and not header.strip():
         st.warning("Please paste a message or a header first.")
     else:
