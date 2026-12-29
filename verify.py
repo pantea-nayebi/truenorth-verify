@@ -4,6 +4,7 @@ import chromadb
 from openai import OpenAI
 from domain_check import check_domains
 from ingest import build_database
+from header_check import check_header
 
 # The OpenAI model that writes the AI check (a small, cheap one)
 MODEL = "gpt-4.1-mini"
@@ -71,42 +72,59 @@ def get_collection():
         return build_database()
 
 
-def analyze(email):
-    """Check one email. Returns the rule findings, the AI answer and the final verdict."""
-    text = email.lower()
+def add_finding(found, rule_level, level, message):
+    """Add one finding to the list and raise the rule level if needed."""
+    found.append(f"{level}: {message}")
+    if level == "RED":
+        return "RED"
+    if level == "YELLOW" and rule_level == "GREEN":
+        return "YELLOW"
+    return rule_level
 
-    # 1. Hard rules
+
+def analyze(email, header=""):
+    """Check one email (and its header, if given).
+    Returns the rule findings, the AI answer and the final verdict."""
+    text = email.lower()
     found = []
     rule_level = "GREEN"
+
+    # 1. Hard rules
     for name, words in RED_RULES.items():
         hits = [w for w in words if w in text]
         if hits:
-            found.append(f"RED: {name} (found: {', '.join(hits)})")
-            rule_level = "RED"
+            rule_level = add_finding(found, rule_level, "RED", f"{name} (found: {', '.join(hits)})")
     for name, words in YELLOW_RULES.items():
         hits = [w for w in words if w in text]
         if hits:
-            found.append(f"YELLOW: {name} (found: {', '.join(hits)})")
-            if rule_level == "GREEN":
-                rule_level = "YELLOW"
+            rule_level = add_finding(found, rule_level, "YELLOW", f"{name} (found: {', '.join(hits)})")
 
     # 2. Check every link and email address for fake websites
     for level, message in check_domains(email):
-        found.append(f"{level}: {message}")
-        if level == "RED":
-            rule_level = "RED"
-        elif level == "YELLOW" and rule_level == "GREEN":
-            rule_level = "YELLOW"
+        rule_level = add_finding(found, rule_level, level, message)
 
-    # 3. Find the 4 parts of the guide closest to this email
+    # 3. Check the header, if there is one (rules only: the header is never sent to the AI)
+    header_details = None
+    if header.strip():
+        header_findings, header_details = check_header(header)
+        for level, message in header_findings:
+            rule_level = add_finding(found, rule_level, level, message)
+
+    # 4. No message text? Then there is nothing for the AI to read.
+    if not email.strip():
+        return {"found": found, "rule_level": rule_level, "header": header_details,
+                "ai_answer": "No message text was given, so only the header was checked.",
+                "ai_source": None, "final": rule_level}
+
+    # 5. Find the 4 parts of the guide closest to this email
     collection = get_collection()
     results = collection.query(query_texts=[email], n_results=4)
     guide = "\n\n".join(results["documents"][0])
 
-    # 4. Ask OpenAI, using only the guide
+    # 6. Ask OpenAI, using only the guide
     ai_answer, problem = ai_check(email, guide)
 
-    # 5. Final verdict: the worse of the two checks
+    # 7. Final verdict: the worse of the two checks
     if ai_answer is None:
         ai_answer = problem
         ai_source = None
@@ -117,5 +135,5 @@ def analyze(email):
         ai_level = match.group(1).upper() if match else "YELLOW"
         final = max(rule_level, ai_level, key=ORDER.index)
 
-    return {"found": found, "rule_level": rule_level, "ai_answer": ai_answer,
-            "ai_source": ai_source, "final": final}
+    return {"found": found, "rule_level": rule_level, "header": header_details,
+            "ai_answer": ai_answer, "ai_source": ai_source, "final": final}

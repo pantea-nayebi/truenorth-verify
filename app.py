@@ -13,15 +13,22 @@ uploaded = st.file_uploader("...or upload a .txt or .eml file", type=["txt", "em
 if uploaded is not None:
     email = uploaded.read().decode("utf-8", errors="ignore")
 
-# 2. Check it when the button is pressed
+# 2. Optional: the email header, to see where the email really came from
+with st.expander("Add the email header (optional, but it finds much more)"):
+    st.markdown("In Gmail on a computer: open the email, click **⋮** at the top right, "
+                "choose **Show original**, then **Copy to clipboard**, and paste it here.")
+    header = st.text_area("Email header", height=200,
+                          placeholder="Delivered-To: ...\nReceived: ...\nFrom: ...")
+
+# 3. Check it when the button is pressed
 if st.button("Check it", type="primary"):
-    if not email.strip():
-        st.warning("Please paste a message or upload a file first.")
+    if not email.strip() and not header.strip():
+        st.warning("Please paste a message or a header first.")
     else:
         with st.spinner("Checking... this can take up to a minute."):
-            result = analyze(email)
+            result = analyze(email, header)
 
-        # 3. Show the verdict in color
+        # 4. Show the verdict in color
         final = result["final"]
         if final == "RED":
             st.error("🔴 RED: This looks like a scam. Do not click links, reply, "
@@ -33,13 +40,18 @@ if st.button("Check it", type="primary"):
             st.success("🟢 GREEN: No warning signs found. Still be careful with links "
                        "and requests for money.")
 
-        # 4. Show the reasons
+        # 5. Show the reasons
         st.subheader("Rule check")
         if result["found"]:
             for line in result["found"]:
                 st.markdown(f"- {line}")
         else:
             st.write("No rule matched.")
+
+        if result["header"]:
+            st.subheader("Where the email came from")
+            st.table({"Check": list(result["header"].keys()),
+                      "Result": list(result["header"].values())})
 
         st.subheader("AI check")
         if result["ai_source"]:
@@ -50,4 +62,6 @@ if st.button("Check it", type="primary"):
             st.info("You can report scams to the Canadian Anti-Fraud Centre: "
                     "1-888-495-8501 or antifraudcentre.ca")
 
-st.caption("For the AI check, the message is sent to OpenAI. TrueNorth Verify does not save it.")
+st.caption("For the AI check, the message text is sent to OpenAI. The header is checked by rules only, "
+           "and only the sender's domain name is looked up in the public domain registry. "
+           "TrueNorth Verify does not save anything.")
