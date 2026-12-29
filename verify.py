@@ -56,6 +56,7 @@ def ai_check(email, guide):
             instructions=AI_RULES,
             input=f"OFFICIAL GUIDE:\n{guide}\n\nEMAIL TO CHECK:\n<<<\n{email[:6000]}\n>>>",
             max_output_tokens=400,
+            store=False,          # do not keep this response on OpenAI's side for later retrieval
         )
         return response.output_text, None
     except Exception as error:
@@ -82,7 +83,7 @@ def add_finding(found, rule_level, level, message):
     return rule_level
 
 
-def analyze(email, header=""):
+def analyze(email, header="", use_ai=True):
     """Check one email (and its header, if given).
     Returns the rule findings, the AI answer and the final verdict."""
     text = email.lower()
@@ -110,11 +111,12 @@ def analyze(email, header=""):
         for level, message in header_findings:
             rule_level = add_finding(found, rule_level, level, message)
 
-    # 4. No message text? Then there is nothing for the AI to read.
-    if not email.strip():
+    # 4. No message text, or the person turned the AI off? Then the rules decide alone.
+    if not email.strip() or not use_ai:
+        reason = ("No message text was given, so only the header was checked." if not email.strip()
+                  else "AI check turned off. The result uses the rules only.")
         return {"found": found, "rule_level": rule_level, "header": header_details,
-                "ai_answer": "No message text was given, so only the header was checked.",
-                "ai_source": None, "final": rule_level}
+                "ai_answer": reason, "ai_source": None, "final": rule_level}
 
     # 5. Find the 4 parts of the guide closest to this email
     collection = get_collection()

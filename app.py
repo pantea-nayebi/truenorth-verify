@@ -32,6 +32,9 @@ with st.expander("Add the email header (optional, but it finds much more)"):
     header = st.text_area("Email header", height=200, key="header",
                           placeholder="Delivered-To: ...\nReceived: ...\nFrom: ...")
 
+# The person decides whether the message text may go to OpenAI
+use_ai = st.checkbox("Also get an AI explanation (sends the message text to OpenAI)", value=True)
+
 # 3. Two buttons side by side: Check it and Clear
 left, right, _ = st.columns([1, 1, 4])
 check = left.button("Check it", type="primary")
@@ -42,7 +45,7 @@ if check:
         st.warning("Please paste a message or a header first.")
     else:
         with st.spinner("Checking... this can take up to a minute."):
-            result = analyze(email, header)
+            result = analyze(email, header, use_ai)
 
         # 4. Show the verdict in color
         final = result["final"]
@@ -78,6 +81,18 @@ if check:
             st.info("You can report scams to the Canadian Anti-Fraud Centre: "
                     "1-888-495-8501 or antifraudcentre.ca")
 
-st.caption("For the AI check, the message text is sent to OpenAI. The header is checked by rules only, "
-           "and only the sender's domain name is looked up in the public domain registry. "
-           "TrueNorth Verify does not save anything.")
+st.caption("TrueNorth Verify is a helper, not a guarantee. A green result does not prove a message is safe. "
+           "When in doubt, contact the company using a phone number or website you find yourself.")
+with st.expander("Privacy: how your data is handled"):
+    st.markdown(
+        "- **What we use:** only what you paste or upload, for this one check.\n"
+        "- **What we keep:** nothing. TrueNorth Verify stores no copy and no log of your message.\n"
+        "- **Who else sees it:** if the AI explanation is on, the message text (up to 6,000 characters) "
+        "is sent to OpenAI. OpenAI does not use API data to train its models, and may keep it for up to "
+        "30 days for abuse monitoring. Turn the AI off above to keep your message out of it.\n"
+        "- **The header** is checked by rules only and is never sent to OpenAI. Only the sender's domain "
+        "name is looked up in the public domain registry (RDAP).\n"
+        "- **Tip:** remove your own name, account numbers and SIN before you paste.\n"
+        "- We built this to follow the principles of Canada's private-sector privacy law (PIPEDA): "
+        "consent, limited collection and openness. Questions: [CSMIC](https://csmic.ca)."
+    )
