@@ -6,6 +6,43 @@ from verify import analyze
 HERE = os.path.dirname(os.path.abspath(__file__))
 st.set_page_config(page_title="TrueNorth Verify", page_icon=os.path.join(HERE, "maple.png"))
 
+# CSMIC header: same logo, colours and links as the CSMIC portal
+CSMIC_LOGO = (
+    "https://img1.wsimg.com/isteam/ip/293f6104-798b-43eb-82b3-48ae2ad365ce/"
+    "csmic-logo-transparent.png/:/rs=w:112,h:112,cg:true,m/cr=w:112,h:112/qt=q:95"
+)
+st.markdown(
+    f"""
+<style>
+.block-container {{padding-top: 1.2rem;}}
+.csmic-bar {{display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; padding: 8px 0 14px; border-bottom: 1px solid #e3e9f1;}}
+.csmic-brand {{display: flex; align-items: center; gap: 10px; text-decoration: none !important;}}
+.csmic-brand img {{width: 48px; height: 48px;}}
+.csmic-brand span {{font-weight: 800; font-size: 24px; color: #0b1f33;}}
+.csmic-nav {{display: flex; align-items: center; flex-wrap: wrap; gap: 18px;}}
+.csmic-nav a {{color: #0070b8 !important; text-decoration: none !important;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.06em;}}
+.csmic-nav a.csmic-btn {{background: #0070b8; color: #ffffff !important;
+    padding: 9px 16px; border-radius: 6px;}}
+.csmic-back {{margin: 10px 0 0; font-size: 14px;}}
+.csmic-back a {{color: #0070b8 !important; text-decoration: none !important;}}
+</style>
+<div class="csmic-bar">
+  <a class="csmic-brand" href="https://csmic.ca/" target="_top">
+    <img src="{CSMIC_LOGO}" alt="CSMIC logo"><span>CSMIC</span>
+  </a>
+  <div class="csmic-nav">
+    <a href="https://csmic.ca/security-tools" target="_top">SECURITY TOOLS</a>
+    <a href="https://csmic.ca/" target="_top">CSMIC.CA</a>
+    <a class="csmic-btn" href="https://csmic.ca/contact" target="_top">CONTACT US</a>
+  </div>
+</div>
+<div class="csmic-back"><a href="https://csmic.ca/security-tools" target="_top">&larr; Back to Security Tools</a></div>
+""",
+    unsafe_allow_html=True,
+)
+
 # Red maple leaf in Canada's official red (FIP red, RGB 235, 45, 55)
 LEAF_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">'

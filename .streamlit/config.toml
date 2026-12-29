@@ -1,0 +1,7 @@
+[theme]
+# CSMIC blue for buttons and checkboxes
+primaryColor = "#0070B8"
+
+[client]
+# Hide the developer menu for visitors
+toolbarMode = "minimal"
