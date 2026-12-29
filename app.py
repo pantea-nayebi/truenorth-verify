@@ -1,9 +1,25 @@
+import base64
+import os
 import streamlit as st
 from verify import analyze
 
-st.set_page_config(page_title="TrueNorth Verify", page_icon="🍁")
+HERE = os.path.dirname(os.path.abspath(__file__))
+st.set_page_config(page_title="TrueNorth Verify", page_icon=os.path.join(HERE, "maple.png"))
 
-st.title("🍁 TrueNorth Verify")
+# Red maple leaf in Canada's official red (FIP red, RGB 235, 45, 55)
+LEAF_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">'
+    '<polygon fill="#EB2D37" points="50,0 56,14 64,10 61,34 71,22 75,31 94,24 '
+    '87,40 97,45 76,59 81,68 55,63 52.5,64 52.5,92 47.5,92 47.5,64 45,63 19,68 '
+    '24,59 3,45 13,40 6,24 25,31 29,22 39,34 36,10 44,14"/></svg>'
+)
+LEAF_B64 = base64.b64encode(LEAF_SVG.encode()).decode()
+st.markdown(
+    f'<h1><img src="data:image/svg+xml;base64,{LEAF_B64}" '
+    f'style="height:0.9em; vertical-align:-0.08em; margin-right:0.3em">'
+    f'TrueNorth Verify</h1>',
+    unsafe_allow_html=True,
+)
 st.write("Paste a suspicious email or message. We check it for common scam warning signs in Canada.")
 
 # The Clear button empties both boxes and the uploaded file
